@@ -24,7 +24,9 @@ Final average accuracy over all seen classes, `A_10`:
 | 4 | RanPAC (Table 1) | `M=10000`, ReLU, per-task CV of `λ` | `notebooks/03_ridge_rp_relu.ipynb` | **88.75%** | 89.0% (Table 1) | −0.25 pp |
 | 5 | Algorithm 1 (full) | AdaptFormer Phase 1 + RanPAC Phase 2 | `notebooks/04_ranpac_full.ipynb` | **92.02%** | 92.2% (Table 1) | −0.18 pp |
 
-Additional experiments: the `M` sweep (`notebooks/05_ranpac_m_sweep.ipynb`) and Algorithm 1 on ImageNet-R (`notebooks/06_ranpac_full_imagenetr.ipynb`, compared against the authors' code in `notebooks/RanPAC_original_ImageNetR.ipynb`).
+Additional experiments: the `M` sweep (`notebooks/05_ranpac_m_sweep.ipynb`) and Algorithm 1 on ImageNet-R (`notebooks/06_ranpac_full_imagenetr.ipynb` for Colab, `notebooks/06_ranpac_full_imagenetr_kaggle.ipynb` for Kaggle, compared against the authors' code in `notebooks/RanPAC_original_ImageNetR.ipynb`).
+
+**ImageNet-R** (10 tasks × 20 classes, seed 1993, authors' preset-7 settings): ours **77.16%**, the authors' code 78.02%, the paper 77.9%. Details in [results/results.md](results/results.md#6-imagenet-r-algorithm-1).
 
 ![Accuracy comparison](results/accuracy_comparison.png)
 
@@ -43,7 +45,7 @@ src/            Core library and runners
   ranpac_imagenetr.py   ImageNet-R dataset support
   ranpac_critique.py    Stress-test runners for Phase 1 bias, class imbalance & backbones
   run_local.py          Local (non-Colab) CLI runner
-notebooks/      Colab notebooks 01-13 and the original-code ImageNet-R baseline
+notebooks/      Colab notebooks 01-13, a Kaggle version of 06, and the original-code ImageNet-R baseline
 scripts/        plot_comparison.py, plot_heatmap.py, rank_sweep_g.py
 tests/          CPU unit tests for the Phase 2 protocol
 results/        results.md, figures and CSV outputs
@@ -94,7 +96,7 @@ All runs are logged to the W&B project [pnp123/ML](https://wandb.ai/pnp123/ML). 
 | RanPAC Table 1, 88.75% | `notebooks/03_ridge_rp_relu.ipynb` | [pnp123/ML](https://wandb.ai/pnp123/ML) | Larger `M` and per-task `λ` selection add about 1 pp. |
 | Algorithm 1, 92.02% | `notebooks/04_ranpac_full.ipynb` | [pnp123/ML](https://wandb.ai/pnp123/ML) | Phase 1 adaptation on task 1 adds about 3 pp over Phase 2 alone. |
 | `M` sweep | `notebooks/05_ranpac_m_sweep.ipynb` | [pnp123/ML](https://wandb.ai/pnp123/ML) | Accuracy, time and memory versus projection size `M`. |
-| ImageNet-R | `notebooks/06_ranpac_full_imagenetr.ipynb` | [pnp123/ML](https://wandb.ai/pnp123/ML) | Algorithm 1 against the authors' code on a harder benchmark. |
+| ImageNet-R, 77.16% | `notebooks/06_ranpac_full_imagenetr_kaggle.ipynb` | [run](https://wandb.ai/pnp123/RanPAC-reproduction/runs/ecad3a7d060a474798a41d0e98fe11d8) | Algorithm 1 on a harder benchmark: 0.86 pp below the authors' code ([run](https://wandb.ai/pnp123/RanPAC-reproduction/runs/a0c29b56b5c7), 78.02%) on the same split and seed. |
 | Linear RP control | `notebooks/07_ridge_rp_linear.ipynb` | [pnp123/RanPAC-reproduction](https://wandb.ai/pnp123/RanPAC-reproduction) | Verifies Property 2 (`H = FW` without ReLU caps `rank(G) <= 768`). |
 | Table A5 & `λ` sensitivity | `notebooks/08_ranpac_lambda_and_table_a5.ipynb` | [pnp123/RanPAC-reproduction](https://wandb.ai/pnp123/RanPAC-reproduction) | Fixed `λ=100` Table A5 check and `λ` scale-mismatch critique. |
 | Activation ablation | `notebooks/09_ranpac_activation_ablation.ipynb` | [pnp123/RanPAC-reproduction](https://wandb.ai/pnp123/RanPAC-reproduction) | Compares `linear`, `relu`, `leaky_relu`, `gelu`, `tanh`, `abs` and `G` spectrum. |

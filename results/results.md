@@ -115,7 +115,21 @@ The adapter reaches 93.72% training accuracy on Task 1 at epoch 20. The backbone
 
 ---
 
-## 6. Summary of Findings
+## 6. ImageNet-R (Algorithm 1)
+
+Full Algorithm 1 run of our code on ImageNet-R with the authors' preset-7 settings: the authors' 24,000 / 6,000 train/test split (200 classes, [`lmcu000/imagenet-r-split`](https://huggingface.co/datasets/lmcu000/imagenet-r-split)), SSF on ViT-B/16 AugReg IN-21K, 10 tasks × 20 classes, seed 1993, 20 Phase 1 epochs, `M = 10000`, per-task CV of `λ`. Run on a Kaggle T4 with `notebooks/06_ranpac_full_imagenetr_kaggle.ipynb` (code pinned at commit `3550e00`).
+
+| Source | `A_10` |
+|:--|:-:|
+| Ours | **77.16%** ([W&B](https://wandb.ai/pnp123/RanPAC-reproduction/runs/ecad3a7d060a474798a41d0e98fe11d8)) |
+| Authors' code, same seed and split | 78.02% ([W&B](https://wandb.ai/pnp123/RanPAC-reproduction/runs/a0c29b56b5c7)) |
+| Paper (Table 1) | 77.9% |
+
+Per-task accuracy (`results/imagenetr_ours_s1993.csv`): 93.90 → 89.05 → 86.03 → 83.20 → 80.75 → 80.03 → 79.00 → 78.49 → 77.77 → 77.16%. The 80/20 search picked `λ = 1e7` at every task. Ours is 0.74 pp below the paper and 0.86 pp below the authors' code. With one seed each, this gap cannot be separated from seed-to-seed variation.
+
+---
+
+## 7. Summary of Findings
 
 | Finding | Evidence |
 |---|---|
@@ -125,3 +139,4 @@ The adapter reaches 93.72% training accuracy on Task 1 at epoch 20. The backbone
 | Random projection adds consistent improvement with larger $M$ | +0.66 pp (M=2500) → +1.07 pp further with M=10000 |
 | Forgetting is structural, not catastrophic | BWT −4.37%; late tasks retain >98% of their peak accuracy |
 | Closed-form ridge head: no gradient descent in Phase 2 | Fixed λ=100 for all tasks in config 3; task-CV in configs 4 & 5 |
+| ImageNet-R: within 1 pp of the paper and of the authors' code | 77.16% vs 77.9% (paper) and 78.02% (authors' code), one seed (Section 6) |
