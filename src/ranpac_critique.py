@@ -29,7 +29,8 @@ from ranpac_core import (
     apply_activation, evaluate_seen, select_ridge, split_class_order,
 )
 from ranpac_data import (
-    CHECKPOINT_URL, FEATURE_DIM, MODEL_ID, FeatureCache, atomic_output, feature_config,
+    CHECKPOINT_URL, FEATURE_DIM, MODEL_ID, FeatureCache, HFCIFAR100, atomic_output,
+    feature_config,
 )
 from ranpac_full import (
     BATCH_SIZE, LR, MOMENTUM, WEIGHT_DECAY, CosineHead, adapter_sha256,
@@ -297,7 +298,7 @@ def run_phase2_on_shards(train_shards, test_shards, task_sizes, *, method="ridge
 def extract_all_cifar100_with_backbone(backbone, data_root, device, *, batch_size=48,
                                        workers=2, eval_transform=None):
     """Extract `(features, orig_labels)` for all 50k train and 10k test CIFAR-100 images."""
-    from torchvision import datasets, transforms
+    from torchvision import transforms
 
     if eval_transform is None:
         eval_transform = transforms.Compose([
@@ -308,8 +309,7 @@ def extract_all_cifar100_with_backbone(backbone, data_root, device, *, batch_siz
     backbone.eval().requires_grad_(False)
     out = {}
     for split in ("train", "test"):
-        ds = datasets.CIFAR100(root=data_root, train=(split == "train"),
-                               transform=eval_transform, download=True)
+        ds = HFCIFAR100(data_root, train=(split == "train"), transform=eval_transform)
         if tuple(ds.classes) != CIFAR100_FINE_CLASSES:
             raise ValueError("CIFAR-100 fine class list differs from expected canonical order.")
         loader = DataLoader(
@@ -465,14 +465,14 @@ def run_first_task_regime(regime_key, work_dir, *, regimes=None, run_label="ftb-
             adapters.load_state_dict(checkpoint["adapter"])
 
         if len(checkpoint["epochs"]) < phase1_epochs:
-            from torchvision import datasets, transforms
+            from torchvision import transforms
 
             train_tf = transforms.Compose([
                 transforms.RandomResizedCrop(224, scale=(0.05, 1.0), ratio=(3 / 4, 4 / 3)),
                 transforms.RandomHorizontalFlip(),
                 transforms.ToTensor(),
             ])
-            cifar_train = datasets.CIFAR100(data_root, train=True, transform=train_tf, download=True)
+            cifar_train = HFCIFAR100(data_root, train=True, transform=train_tf)
             task1_ds = ScheduleTaskImages(cifar_train, class_order, task=1, task_sizes=task_sizes)
 
             head = (CosineHead(first_k) if temporary_head == "cosine"
@@ -1006,7 +1006,6 @@ def load_or_extract_backbone_shards(backbone_key, work_dir, data_root, device, *
             raise RuntimeError(f"Shards missing for {backbone_key}; select a GPU runtime to extract.")
         import timm
         from ranpac_data import TaskImages
-        from torchvision import datasets
 
         timm.layers.set_fused_attn(False)
         model = timm.create_model(spec["model_id"], pretrained=True, num_classes=0)
@@ -1015,8 +1014,7 @@ def load_or_extract_backbone_shards(backbone_key, work_dir, data_root, device, *
         eval_tf = timm.data.create_transform(**data_cfg, is_training=False)
 
         ds_map = {
-            sp: datasets.CIFAR100(root=data_root, train=(sp == "train"),
-                                  transform=eval_tf, download=True)
+            sp: HFCIFAR100(data_root, train=(sp == "train"), transform=eval_tf)
             for sp in ("train", "test")
         }
         shard_dir.mkdir(parents=True, exist_ok=True)

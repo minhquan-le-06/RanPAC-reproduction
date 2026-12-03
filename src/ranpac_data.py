@@ -22,6 +22,37 @@ CHECKPOINT_URL = (
     "B_16-i21k-300ep-lr_0.001-aug_medium1-wd_0.1-do_0.0-sd_0.0.npz"
 )
 FEATURE_DIM = 768
+HF_CIFAR100 = "uoft-cs/cifar100"
+
+
+class HFCIFAR100(Dataset):
+    """CIFAR-100 from the Hugging Face Hub (`uoft-cs/cifar100`).
+
+    Same interface as `torchvision.datasets.CIFAR100`: items are `(image, fine_label)`,
+    with `.targets` and `.classes` for the 100 fine classes, plus `.coarse_targets`
+    and `.coarse_classes` for the 20 superclasses.
+    """
+
+    def __init__(self, root, train=True, transform=None):
+        from datasets import load_dataset
+
+        self.data = load_dataset(HF_CIFAR100, split="train" if train else "test", cache_dir=root)
+        self.targets = list(self.data["fine_label"])
+        self.coarse_targets = list(self.data["coarse_label"])
+        # The Hub copy names class 26 "cra"; use the original CIFAR-100 name "crab".
+        self.classes = ["crab" if name == "cra" else name
+                        for name in self.data.features["fine_label"].names]
+        self.coarse_classes = self.data.features["coarse_label"].names
+        self.transform = transform
+
+    def __len__(self):
+        return len(self.targets)
+
+    def __getitem__(self, index):
+        image = self.data[int(index)]["img"].convert("RGB")
+        if self.transform is not None:
+            image = self.transform(image)
+        return image, self.targets[index]
 
 
 @contextmanager
@@ -40,6 +71,7 @@ def atomic_output(path):
 def feature_config(class_order, device):
     return {
         "dataset": "CIFAR-100",
+        "data_source": f"hf:{HF_CIFAR100}",
         "class_order": class_order,
         "classes_per_task": CLASSES_PER_TASK,
         "model_id": MODEL_ID,
@@ -100,7 +132,7 @@ class FeatureCache:
 
     def extract(self, split, task):
         import timm
-        from torchvision import datasets, transforms
+        from torchvision import transforms
 
         if split not in self.datasets:
             transform = transforms.Compose([
@@ -110,8 +142,8 @@ class FeatureCache:
                 transforms.ToTensor(),
             ])
             if self.image_folder is None:
-                self.datasets[split] = datasets.CIFAR100(
-                    root=self.data_root, train=split == "train", transform=transform, download=True,
+                self.datasets[split] = HFCIFAR100(
+                    self.data_root, train=split == "train", transform=transform,
                 )
             else:
                 self.datasets[split] = self.image_folder(split, transform)

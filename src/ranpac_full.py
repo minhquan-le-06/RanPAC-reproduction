@@ -21,7 +21,7 @@ from ranpac_core import (
     CLASSES_PER_TASK, NUM_CLASSES, NUM_TASKS, RIDGE_GRID, SEED, NCM, Ridge, split_class_order,
 )
 from ranpac_data import (
-    CHECKPOINT_URL, FEATURE_DIM, MODEL_ID, FeatureCache, TaskImages, atomic_output,
+    CHECKPOINT_URL, FEATURE_DIM, MODEL_ID, FeatureCache, HFCIFAR100, TaskImages, atomic_output,
     feature_config,
 )
 
@@ -79,14 +79,14 @@ def build_adapted_backbone(device):
 
 
 def first_task_images(data_root, class_order, classes_per_task=CLASSES_PER_TASK, image_folder=None):
-    from torchvision import datasets, transforms
+    from torchvision import transforms
 
     transform = transforms.Compose([
         transforms.RandomResizedCrop(224, scale=(0.05, 1.0), ratio=(3 / 4, 4 / 3)),
         transforms.RandomHorizontalFlip(),
         transforms.ToTensor(),
     ])
-    dataset = (datasets.CIFAR100(data_root, train=True, transform=transform, download=True)
+    dataset = (HFCIFAR100(data_root, train=True, transform=transform)
                if image_folder is None else image_folder("train", transform))
     return TaskImages(dataset, class_order, task=1, classes_per_task=classes_per_task)
 
