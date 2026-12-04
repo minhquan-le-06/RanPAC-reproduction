@@ -61,7 +61,7 @@ pip install -r requirements.txt
 
 **Colab**: follow [docs/SETUP.md](docs/SETUP.md) and run notebooks `01`–`13`.
 
-**Kaggle** (ImageNet-R): `notebooks/06_ranpac_full_imagenetr_kaggle.ipynb`, with a T4 GPU, internet on and the `WANDB_API_KEY` secret enabled.
+**Kaggle** (ImageNet-R; Limitation 1): `notebooks/06_ranpac_full_imagenetr_kaggle.ipynb`, `notebooks/16_ranpac_limit1_class_imbalance_kaggle.ipynb`, with a T4 GPU, internet on and the `WANDB_API_KEY` secret enabled.
 
 **Local** (from the repository root):
 
@@ -121,6 +121,7 @@ All runs are in the W&B project [pnp123/RanPAC-reproduction](https://wandb.ai/pn
 | First-task bias | `11_ranpac_first_task_bias.ipynb` | Does the Phase 1 adapter help less when Task 1 is narrow? | not run yet |
 | Class imbalance | `12_ranpac_class_imbalance.ipynb` | Does unweighted ridge lose minority-class accuracy compared with NCM and class-balanced ridge? | not run yet |
 | Backbone sensitivity | `13_ranpac_backbone_sensitivity.ipynb` | IN-21K vs IN-1K, DINO and ViT-Tiny backbones. | not run yet |
+| Limitation 1: class imbalance | `16_ranpac_limit1_class_imbalance_kaggle.ipynb` | NCM vs ridge without RP vs RanPAC under step and long-tail imbalance, ρ ∈ {1, 2, 5, 10, 20, 50}. At ρ = 50, minority accuracy: RanPAC 39.38% vs NCM 75.20% (step). Results: `results/lim1_imbalance_s1993.csv`. | all 36 settings in one run: [lim1-classifier-vs-imbalance][lim1] |
 
 [ncm]: https://wandb.ai/pnp123/RanPAC-reproduction/runs/f4e121b65a8845ff94eabba6c5f46501
 [ridge]: https://wandb.ai/pnp123/RanPAC-reproduction/runs/234796d5b67948f5a8353592ca8378ce
@@ -152,6 +153,7 @@ All runs are in the W&B project [pnp123/RanPAC-reproduction](https://wandb.ai/pn
 [r2500]: https://wandb.ai/pnp123/RanPAC-reproduction/runs/37oezcjo
 [r5000]: https://wandb.ai/pnp123/RanPAC-reproduction/runs/uzrr9h0y
 [r10000]: https://wandb.ai/pnp123/RanPAC-reproduction/runs/50cvla1z
+[lim1]: https://wandb.ai/pnp123/RanPAC-reproduction/runs/oo31hjmd
 
 ## 6. Reproducibility, dependencies and reuse
 

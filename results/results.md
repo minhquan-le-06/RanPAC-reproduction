@@ -129,7 +129,25 @@ Per-task accuracy (`results/imagenetr_ours_s1993.csv`): 93.90 → 89.05 → 86.0
 
 ---
 
-## 7. Summary of Findings
+## 7. Limitation 1: Class Imbalance (Phase 2 only)
+
+Frozen ViT-B/16 (no adapter), CIFAR-100 from HF, seed 1993, M = 10,000, per-task λ, balanced test set. Training data is made imbalanced with ratio ρ = n_max / n_min, either *step* (tasks 6–10 keep 1/ρ of their images) or *long tail* (class sizes shrink geometrically). Minority accuracy = tasks 6–10 (step) or the smallest 20 classes (long tail). Notebook: `notebooks/16_ranpac_limit1_class_imbalance_kaggle.ipynb`; all 36 settings in one W&B run, [`oo31hjmd`](https://wandb.ai/pnp123/RanPAC-reproduction/runs/oo31hjmd); full table: `results/lim1_imbalance_s1993.csv`.
+
+| ρ | Classifier | Step | Long tail |
+|---|---|---|---|
+| 1 | RanPAC (RP + ridge) | 88.22 | 88.85 |
+| 1 | NCM | 82.46 | 83.10 |
+| 50 | RanPAC (RP + ridge) | 39.38 | 58.30 |
+| 50 | NCM | 75.20 | 78.70 |
+| 50 | Ridge, no RP | 3.92 | 38.40 |
+
+![Minority-class accuracy vs imbalance ratio](lim1_minority_vs_rho.png)
+
+RanPAC leads at ρ = 1 but falls below NCM from ρ = 5 in both patterns, and the gap widens with ρ. NCM loses 7.3 pp from ρ = 1 to 50 (step), RanPAC 48.8 pp. The head-to-tail weight-norm ratio of `W_o` grows from 1.00 to 3.59 (step), and the share of test predictions going to minority classes falls from 49.8% to 20.6% (true share 50%).
+
+---
+
+## 8. Summary of Findings
 
 | Finding | Evidence |
 |---|---|
@@ -140,3 +158,4 @@ Per-task accuracy (`results/imagenetr_ours_s1993.csv`): 93.90 → 89.05 → 86.0
 | Forgetting is structural, not catastrophic | BWT −4.37%; late tasks retain >98% of their peak accuracy |
 | Closed-form ridge head: no gradient descent in Phase 2 | Fixed λ=100 for all tasks in config 3; task-CV in configs 4 & 5 |
 | ImageNet-R: within 1 pp of the paper and of the authors' code | 77.16% vs 77.9% (paper) and 78.02% (authors' code), one seed (Section 6) |
+| Ridge head favours large classes under imbalance | Minority accuracy at ρ = 50 (step): RanPAC 39.38% vs NCM 75.20% (Section 7) |
