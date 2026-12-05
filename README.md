@@ -43,7 +43,8 @@ src/            Core library and runners
   ranpac_imagenetr.py   ImageNet-R dataset support
   ranpac_critique.py    Stress-test runners for Phase 1 bias, class imbalance & backbones
   run_local.py          Local (non-Colab) CLI runner
-notebooks/      Colab notebooks 01-13, a Kaggle version of 06, and the original-code ImageNet-R baseline
+notebooks/      Reproduction (01-06), ablations (07-10, 13), class imbalance (14),
+                a Kaggle version of 06, and the original-code ImageNet-R baseline
 scripts/        plot_comparison.py, plot_heatmap.py, rank_sweep_g.py
 tests/          CPU unit tests for the Phase 2 protocol
 results/        results.md, figures and CSV outputs
@@ -59,9 +60,11 @@ pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
 pip install -r requirements.txt
 ```
 
-**Colab**: follow [docs/SETUP.md](docs/SETUP.md) and run notebooks `01`–`13`.
+**Colab**: choose a notebook from the experiment tables below. Notebooks `01`–`10` and `13` use the Drive source setup described in [docs/SETUP.md](docs/SETUP.md); check each notebook's paths and W&B settings before running.
 
-**Kaggle** (ImageNet-R; Limitation 1): `notebooks/06_ranpac_full_imagenetr_kaggle.ipynb`, `notebooks/16_ranpac_limit1_class_imbalance_kaggle.ipynb`, with a T4 GPU, internet on and the `WANDB_API_KEY` secret enabled.
+**Class imbalance (Colab)**: [14_ranpac_limit1_class_imbalance_colab.ipynb](notebooks/14_ranpac_limit1_class_imbalance_colab.ipynb) clones its pinned source revision automatically. Select a T4 GPU, enable the `WANDB_API_KEY` secret (or log in interactively), and run all cells in order. Drive stores caches, results and resume state; keep the same `EXPERIMENT_ID` to resume, or use a new ID for an independent run.
+
+**Kaggle (ImageNet-R)**: [06_ranpac_full_imagenetr_kaggle.ipynb](notebooks/06_ranpac_full_imagenetr_kaggle.ipynb), with a T4 GPU, internet on and the `WANDB_API_KEY` secret enabled.
 
 **Local** (from the repository root):
 
@@ -86,7 +89,7 @@ python -m unittest discover -s tests
 
 ## 5. Experiment mapping
 
-All runs are in the W&B project [pnp123/RanPAC-reproduction](https://wandb.ai/pnp123/RanPAC-reproduction). Every number in this README links to the run that produced it. All runs use seed 1993.
+Recorded runs are linked below in the W&B project [pnp123/RanPAC-reproduction](https://wandb.ai/pnp123/RanPAC-reproduction). Reproduction results use seed `1993`; notebook `14` is configured for seeds `1993`, `1994` and `1995`.
 
 ### 5.1 Reproduction (our code)
 
@@ -118,10 +121,10 @@ All runs are in the W&B project [pnp123/RanPAC-reproduction](https://wandb.ai/pn
 | Linear RP control | `07_ridge_rp_linear.ipynb` | Property 2: without ReLU, `H = FW` gives `rank(G) ≤ 768`, so a larger `M` should not help. | linear: [768][l768] · [1250][l1250] · [2500][l2500] · [5000][l5000] · [10000][l10000]; ReLU: [768][r768] · [1250][r1250] · [2500][r2500] · [5000][r5000] · 10000 (crashed, [run][r10000]) |
 | `λ` sensitivity | `08_ranpac_lambda_and_table_a5.ipynb` | How accuracy changes with a fixed `λ` against per-task selection. | not run yet |
 | Activation ablation | `09_ranpac_activation_ablation.ipynb` | `linear`, `relu`, `leaky_relu`, `gelu`, `tanh` and `abs` after the projection. | not run yet |
-| First-task bias | `11_ranpac_first_task_bias.ipynb` | Does the Phase 1 adapter help less when Task 1 is narrow? | not run yet |
-| Class imbalance | `12_ranpac_class_imbalance.ipynb` | Does unweighted ridge lose minority-class accuracy compared with NCM and class-balanced ridge? | not run yet |
 | Backbone sensitivity | `13_ranpac_backbone_sensitivity.ipynb` | IN-21K vs IN-1K, DINO and ViT-Tiny backbones. | not run yet |
-| Limitation 1: class imbalance | `16_ranpac_limit1_class_imbalance_kaggle.ipynb` | NCM vs ridge without RP vs RanPAC under step and long-tail imbalance, ρ ∈ {1, 2, 5, 10, 20, 50}. At ρ = 50, minority accuracy: RanPAC 39.38% vs NCM 75.20% (step). Results: `results/lim1_imbalance_s1993.csv`. | all 36 settings in one run: [lim1-classifier-vs-imbalance][lim1] |
+| Limitation 1: class imbalance | [14_ranpac_limit1_class_imbalance_colab.ipynb](notebooks/14_ranpac_limit1_class_imbalance_colab.ipynb) | NCM vs RanPAC vs inverse-frequency weighted RanPAC (`1/n_k` in both `G` and `C`, with a separate λ search). Frozen backbone, no Phase 1; step and long-tail imbalance, ρ ∈ {1, 2, 5, 10, 20, 50}, seeds 1993/1994/1995. | Configured for 108 settings in one resumable W&B run: [lim1-colab-3seeds][lim1-3seeds]. |
+
+**Earlier class-imbalance results (1 seed):** [lim1-classifier-vs-imbalance][lim1] contains 36 settings comparing NCM, ridge without RP and RanPAC under step and long-tail imbalance. At ρ = 50 (step), minority accuracy was 39.38% for RanPAC and 75.20% for NCM. The exported [CSV](results/lim1_imbalance_s1993.csv) and [figure](results/lim1_minority_vs_rho.png) are retained; they are not results from the current 3-seed notebook `14`.
 
 [ncm]: https://wandb.ai/pnp123/RanPAC-reproduction/runs/f4e121b65a8845ff94eabba6c5f46501
 [ridge]: https://wandb.ai/pnp123/RanPAC-reproduction/runs/234796d5b67948f5a8353592ca8378ce
@@ -154,10 +157,11 @@ All runs are in the W&B project [pnp123/RanPAC-reproduction](https://wandb.ai/pn
 [r5000]: https://wandb.ai/pnp123/RanPAC-reproduction/runs/uzrr9h0y
 [r10000]: https://wandb.ai/pnp123/RanPAC-reproduction/runs/50cvla1z
 [lim1]: https://wandb.ai/pnp123/RanPAC-reproduction/runs/oo31hjmd
+[lim1-3seeds]: https://forge.coreweave.com/wandb/pnp123/RanPAC-reproduction/runs/7dc98675
 
 ## 6. Reproducibility, dependencies and reuse
 
-- **Seeds**: the class order and all random projections use seed `1993`; per-task `λ` selection uses `1993 + task`; Phase 1 data order uses `1993 + epoch`. Seeds are defined in `src/ranpac_core.py` and stored in each run's `config.json`.
+- **Seeds**: reproduction runs use seed `1993`; per-task `λ` selection uses `1993 + task`; Phase 1 data order uses `1993 + epoch`. Notebook `14` varies class order, subsampling, random projection and validation split across seeds `1993`, `1994` and `1995`, and records its configuration in a Drive manifest and W&B.
 - **Standard stack**: `numpy`, `torch`, `torchvision`, `Pillow`.
 - **Extra libraries**: `timm` supplies the pre-trained ViT-B/16 weights and blocks (re-implementing and re-training ImageNet-21K weights is out of scope); `wandb` logs every run to [pnp123/RanPAC-reproduction](https://wandb.ai/pnp123/RanPAC-reproduction); `datasets` downloads CIFAR-100 from the Hugging Face Hub.
 - **Own implementation**: random projection, accumulated ridge regression, `λ` selection, NCM, the AdaptFormer adapters and the two-phase loop were written from the paper's description. The authors' code was only run to compare outputs (ImageNet-R baseline notebook), never copied.

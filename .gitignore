@@ -11,3 +11,6 @@ ranpac-runs/
 *.pt
 *.npz
 
+*.csv
+*.png
+tmp/
